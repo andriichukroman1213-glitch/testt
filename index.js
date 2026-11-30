@@ -13,8 +13,7 @@ app.use(express.static('public'));
 app.use(helmet());
 app.use(limiter);
 
-const PORT = process.env.PORT || 1213;
-const HOST = 'localhost'
+const PORT = process.env.PORT || 3000
 
 app.get('/', (req, res) => {
     res.render('index')
@@ -28,6 +27,6 @@ app.get('/user/:username', (req, res) => {
     res.render('user', {username: req.params.username})
 });
 
-app.listen(process.env.PORT, () => {
+app.listen(PORT, () => {
     console.log(`server is start: http://:${PORT}`)
 });
