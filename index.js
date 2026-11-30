@@ -1,5 +1,3 @@
-//const http = require('http');
-//const fs = require('fs');
 const express = require('express');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
