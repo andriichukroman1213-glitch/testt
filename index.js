@@ -3,16 +3,15 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 
 const app = express();
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100 
+});
 
 app.set('view engine', 'ejs');
 app.use(express.static('public'));
 app.use(helmet());
 app.use(limiter);
-
-const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 100 
-});
 
 const PORT = process.env.PORT || 1213;
 const HOST = 'localhost'
