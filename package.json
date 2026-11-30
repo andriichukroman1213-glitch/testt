@@ -1,0 +1,21 @@
+{
+  "name": "test_node",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "I",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "><)'> <-[fish!]",
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "cowsay": "^1.6.0",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "postman": "^0.2.0"
+  }
+}
