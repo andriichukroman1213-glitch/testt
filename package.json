@@ -1,21 +1,24 @@
 {
-  "name": "test_node",
+  "name": "littera",
   "version": "1.0.0",
   "description": "",
   "license": "ISC",
-  "author": "I",
+  "author": "CVG",
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "test": "><)'> <-[fish!]",
     "start": "node index.js"
   },
   "dependencies": {
-    "cowsay": "^1.6.0",
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "dotenv": "^18.0.10",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
-    "express-rate-limit": "^8.7.5",
-    "helmet": "^8.3.0",
+    "fs": "^0.0.1-security",
+    "multer": "^2.5.0",
+    "mysql": "^2.18.1",
+    "mysql2": "^3.27.0",
+    "path": "^0.12.7",
     "postman": "^0.2.0"
   }
 }
