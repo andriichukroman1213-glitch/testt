@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= bookName %> - Глави</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <meta name="description" content="Littera: онлайн-бібліотека книг українською. Читайте книги за частинами. Філософія, фантастика, наука ...">
+</head>
+</head>
+<body>
+    <%- include('partials/header') %>
+  <main class="container">
+    <a class="back-btn" href="/">← Назад до списку книг</a>
+    <h1><%= bookName %></h1>
+
+    <% if (bookName === 'Єдиний і його власність') { %>
+      <p>Маркс Штірнер</p>
+      <h3 class="book-note">
+        Нічого - ось на чому я побудував своє діло
+      </h3>
+    <% } %>
+
+    <% if (chapters && chapters.length > 0) { %>
+      <% const groups = new Map() %>
+      <% chapters.forEach((path) => { %>
+        <% const slash = path.lastIndexOf('/') %>
+        <% const title = slash === -1 ? '' : path.slice(0, slash) %>
+        <% if (!groups.has(title)) groups.set(title, []) %>
+        <% if (path.endsWith('.txt')) groups.get(title).push({ path, name: path.slice(slash + 1).replace(/\.txt$/, '') }) %>
+      <% }) %>
+
+      <% groups.forEach((parts, title) => { %>
+        <% if (title) { %>
+          <h2><%= title %></h2>
+        <% } %>
+        <ul class="chapters-list">
+          <% parts.forEach((part) => { %>
+            <li>
+              <a class="chapter-btn" href="/chapter/<%= encodeURIComponent(`${bookName}/${part.path}`) %>">
+                <%= part.name %>
+              </a>
+            </li>
+          <% }) %>
+        </ul>
+      <% }) %>
+    <% } else { %>
+      <p>Глав поки немає.</p>
+    <% } %>
+  </main>
+</body>
+</html>
