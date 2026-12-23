@@ -6,7 +6,7 @@
   <title><%= title %></title>
   <link rel="stylesheet" href="/style.css" />
   <link rel="icon" type="image/png" href="/images/logo.png">
-  <meta name="description" content="Littera: онлайн-бібліотека книг українською.">
+  <meta name="description" content="Littera: онлайн-бібліотека книг українською. Читайте книги за частинами. Філософія, фантастика, наука ...">
 </head>
 <body>
   <%- include('partials/header') %>
@@ -17,14 +17,10 @@
       <% } %>
       <a class="back-btn" href="/">← Усі книги</a>
     </div>
+
     <h1><%= title %></h1>
 
     <section class="book-reader" aria-label="Текст глави">
-      <div class="reader-controls">
-        <button class="reader-button" id="prevSpread" type="button">← Назад</button>
-        <span class="page-status" id="pageStatus" aria-live="polite">Завантаження сторінок…</span>
-        <button class="reader-button" id="nextSpread" type="button">Далі →</button>
-      </div>
       <div class="book-spread" id="bookSpread">
         <article class="book-page" id="leftPage">
           <div class="page-content"></div>
@@ -35,13 +31,27 @@
           <span class="page-number"></span>
         </article>
       </div>
+      <div class="reader-controls">
+        <button class="reader-button" id="prevSpread" type="button">← Назад</button>
+        <span class="page-status" id="pageStatus" aria-live="polite"></span>
+        <button class="reader-button" id="nextSpread" type="button">Далі →</button>
+      </div>
     </section>
     <pre id="chapterSource" hidden><%= text %></pre>
   </main>
 
   <script>
     (() => {
-      const source = document.getElementById('chapterSource').textContent.replace(/\r\n?/g, '\n').trim();
+      const source = document.getElementById('chapterSource').textContent.replace(/\r\n?/g, '\n');
+      const pages = [];
+      // Одна сторінка містить близько 65 рядків оригінального тексту.
+      const lines = source.split('\n');
+      const LINES_PER_PAGE = 65;
+      for (let i = 0; i < lines.length; i += LINES_PER_PAGE) {
+        pages.push(lines.slice(i, i + LINES_PER_PAGE).join('\n'));
+      }
+      if (!pages.length) pages.push('');
+
       const left = document.getElementById('leftPage');
       const right = document.getElementById('rightPage');
       const spread = document.getElementById('bookSpread');
@@ -49,45 +59,11 @@
       const prev = document.getElementById('prevSpread');
       const next = document.getElementById('nextSpread');
       const mobile = window.matchMedia('(max-width: 700px)');
-      let pages = [];
       let current = 0;
-
-      // Розбиває текст за реальною висотою сторінки, а не за кількістю рядків TXT.
-      // Завдяки цьому перенесені браузером рядки також враховуються.
-      function makePages() {
-        const sample = left.querySelector('.page-content');
-        const style = getComputedStyle(sample);
-        const probe = document.createElement('div');
-        Object.assign(probe.style, {
-          position: 'absolute', visibility: 'hidden', pointerEvents: 'none',
-          left: '-100000px', top: '0', width: sample.clientWidth + 'px',
-          font: style.font, lineHeight: style.lineHeight,
-          letterSpacing: style.letterSpacing, whiteSpace: 'pre-wrap',
-          overflowWrap: 'anywhere', wordBreak: style.wordBreak
-        });
-        document.body.appendChild(probe);
-        const maxHeight = sample.clientHeight;
-        const tokens = source.match(/\S+\s*|\s+/g) || [''];
-        const result = [];
-        let page = '';
-
-        for (const token of tokens) {
-          const candidate = page + token;
-          probe.textContent = candidate;
-          if (page && probe.scrollHeight > maxHeight) {
-            result.push(page.trim());
-            page = token.trimStart();
-          } else {
-            page = candidate;
-          }
-        }
-        if (page.trim() || result.length === 0) result.push(page.trim());
-        probe.remove();
-        pages = result;
-      }
 
       function render() {
         const onePage = mobile.matches;
+        const step = onePage ? 1 : 2;
         const rightIndex = current + 1;
         left.querySelector('.page-content').textContent = pages[current] || '';
         left.querySelector('.page-number').textContent = current + 1;
@@ -96,27 +72,18 @@
           right.querySelector('.page-content').textContent = pages[rightIndex];
           right.querySelector('.page-number').textContent = rightIndex + 1;
         }
-        const last = Math.min(current + (onePage ? 1 : 2), pages.length);
         status.textContent = onePage
           ? `Сторінка ${current + 1} з ${pages.length}`
-          : `Сторінки ${current + 1}–${last} з ${pages.length}`;
+          : `Сторінки ${current + 1}–${Math.min(current + 2, pages.length)} з ${pages.length}`;
         prev.disabled = current === 0;
-        next.disabled = current + (onePage ? 1 : 2) >= pages.length;
+        next.disabled = current + step >= pages.length;
         spread.classList.toggle('single-page', onePage);
-      }
-
-      function rebuild(keepPosition = true) {
-        const oldPage = current;
-        makePages();
-        current = keepPosition ? Math.min(oldPage, pages.length - 1) : 0;
-        if (!mobile.matches) current = Math.floor(current / 2) * 2;
-        render();
       }
 
       function move(direction) {
         const step = mobile.matches ? 1 : 2;
-        current = Math.max(0, Math.min(current + direction * step, pages.length - 1));
-        if (!mobile.matches) current = Math.floor(current / 2) * 2;
+        current = Math.max(0, Math.min(current + direction * step, Math.max(0, pages.length - 1)));
+        if (!mobile.matches && current % 2 !== 0) current--;
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -127,13 +94,11 @@
         if (event.key === 'ArrowLeft') move(-1);
         if (event.key === 'ArrowRight') move(1);
       });
-      let resizeTimer;
-      window.addEventListener('resize', () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => rebuild(true), 150);
+      mobile.addEventListener('change', () => {
+        current = mobile.matches ? Math.floor(current / 2) * 2 : Math.floor(current / 2) * 2;
+        render();
       });
-      mobile.addEventListener('change', () => rebuild(true));
-      requestAnimationFrame(() => rebuild(false));
+      render();
     })();
   </script>
 </body>
